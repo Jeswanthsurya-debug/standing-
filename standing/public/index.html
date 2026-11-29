@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standing — know your credit position</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#0a0f1f;--side:#0d1427;--panel:#111a30;--line:#1e2a47;--ink:#eaf0ff;--mute:#8e9bb9;--accent:#34d399;--accent-ink:#04201a;--warn:#fbbf24;--bad:#fb7185;--r:14px}
+@media(prefers-color-scheme:light){:root{--bg:#f4f6fb;--side:#fff;--panel:#fff;--line:#e3e8f2;--ink:#0b1226;--mute:#5d6b8a;--accent:#0f9f6e;--accent-ink:#fff;--warn:#b7791f;--bad:#c2410c}}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.hide{display:none!important}
+.brand{font-weight:700;letter-spacing:-.02em;font-size:18px}.brand i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-right:9px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px 20px;font-weight:600;cursor:pointer;width:100%}.btn:hover{filter:brightness(1.06)}.btn:active{transform:scale(.985)}.btn:disabled{opacity:.5;cursor:wait}
+.link{background:none;border:0;color:var(--mute);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}.link:hover{color:var(--ink)}
+.err{color:var(--bad);font-size:13.5px;min-height:20px}
+input.f{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);padding:9px 0;font-size:16px;border-radius:0}input.f:focus{outline:0;border-color:var(--accent)}
+label{font-size:13px;color:var(--mute);display:block}
+/* auth */
+#auth{min-height:100%;display:grid;grid-template-columns:1.15fr 1fr}
+#auth .hero{padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--line);background:linear-gradient(160deg,var(--side),var(--bg))}
+#auth h1{font-size:clamp(40px,6vw,76px);line-height:1;letter-spacing:-.045em;font-weight:300;max-width:9ch}#auth h1 b{font-weight:700}
+.scale{margin-top:40px;max-width:420px}.scale .bar{height:2px;background:var(--line);position:relative}
+.scale .bar::after{content:"";position:absolute;left:0;top:-1px;height:4px;width:0;background:var(--accent);animation:fill 1.6s .2s cubic-bezier(.2,.8,.2,1) forwards}@keyframes fill{to{width:71%}}
+.scale p{display:flex;justify-content:space-between;color:var(--mute);font-size:12.5px;margin-top:10px}
+.panel{display:flex;align-items:center;justify-content:center;padding:40px 24px}.panel form{width:100%;max-width:340px;display:grid;gap:22px}
+.panel h2{font-size:24px;font-weight:600;letter-spacing:-.02em}.sub{color:var(--mute);margin-top:6px}
+/* app shell */
+.shell{display:grid;grid-template-columns:240px 1fr;min-height:100%}
+.side{background:var(--side);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh}
+.side nav{display:grid;gap:4px}
+.side nav button{text-align:left;background:none;border:0;padding:11px 14px;border-radius:10px;color:var(--mute);cursor:pointer;font-weight:500}
+.side nav button:hover{color:var(--ink);background:rgba(127,140,170,.1)}
+.side nav button.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:600}
+.me{margin-top:auto;display:grid;gap:12px;border-top:1px solid var(--line);padding-top:16px;font-size:13px}
+.me .row{display:flex;align-items:center;gap:10px;min-width:0}.me b{display:block;font-size:14px}.me small{color:var(--mute);word-break:break-all}
+.main{padding:32px 40px 64px;max-width:1120px;width:100%}
+.main h1{font-size:28px;letter-spacing:-.03em;font-weight:600}.main .lead{color:var(--mute);margin-top:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.card h3{font-size:15px;font-weight:600;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:16px;margin:24px 0 20px}
+.kpi small{color:var(--mute);font-size:13px;display:block}.kpi b{display:block;font-size:30px;font-weight:600;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi.score b{font-size:60px;font-weight:300;letter-spacing:-.05em;line-height:1.05;display:inline-block}
+.chip{display:inline-block;margin-left:12px;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:600;vertical-align:12px;background:rgba(127,140,170,.15)}
+.chip.g{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}.chip.w{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.chip.b{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.track{position:relative;height:3px;background:var(--line);margin:18px 0 6px;border-radius:3px}.track b{position:absolute;top:-5px;width:13px;height:13px;border-radius:50%;background:var(--accent);transform:translateX(-50%);left:0;transition:left .7s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:12px}
+.sub2{color:var(--mute);font-size:12.5px;margin-top:2px}
+.cols{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}.stack{display:grid;gap:20px}
+.form{display:grid;gap:16px}.form .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fac{display:grid;gap:14px}.fac div{display:grid;grid-template-columns:170px 1fr 34px;gap:14px;align-items:center;font-size:14px}
+.fac i{height:6px;background:var(--line);border-radius:6px;overflow:hidden;display:block}.fac u{display:block;height:100%;width:0;background:var(--accent);border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.fac span{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.acts{display:grid;gap:12px}.acts p{padding:12px 16px;border-left:3px solid var(--accent);background:rgba(127,140,170,.07);border-radius:0 10px 10px 0}.acts b{display:block;font-weight:600}.acts span,.muted{color:var(--mute)}
+.banner{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:22px;color:var(--mute);font-size:13.5px}
+.foot{margin-top:28px;color:var(--mute);font-size:12.5px}
+#lres p{padding:12px 16px;border-left:3px solid var(--accent);margin-top:14px;background:rgba(127,140,170,.07);border-radius:0 10px 10px 0}#lres p.bad{border-color:var(--bad)}#lres p.ok{border-color:var(--warn)}
+.chatcard{display:flex;flex-direction:column;height:calc(100vh - 170px);min-height:420px;margin-top:20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.chips button{background:transparent;border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--mute);cursor:pointer}.chips button:hover{color:var(--ink);border-color:var(--accent)}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 2px 12px}
+.bub{max-width:82%;padding:10px 14px;border-radius:14px;white-space:pre-wrap}.bub.u{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}.bub.a{align-self:flex-start;background:rgba(127,140,170,.13)}
+#cf{display:flex;gap:12px;align-items:end;border-top:1px solid var(--line);padding-top:14px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:inline-grid;place-items:center;font-weight:700;overflow:hidden;flex:none}.av img{width:100%;height:100%;object-fit:cover}.av.lg{width:92px;height:92px;font-size:36px;margin-bottom:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:10;padding:24px}
+.modal .card{width:min(380px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;padding:34px 30px}.modal h2{font-size:22px;font-weight:600}
+@media(max-width:900px){#auth{grid-template-columns:1fr}#auth .hero{padding:28px 24px 8px;border:0}.scale{margin-top:24px}
+.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px}
+.side nav{display:flex;overflow:auto;order:3;width:100%}.side nav button{white-space:nowrap}.me{margin:0;border:0;padding:0;margin-left:auto}.me small,.me b{display:none}
+.main{padding:20px 16px 48px}.kpis{grid-template-columns:1fr 1fr}.kpi.score{grid-column:1/-1}.cols{grid-template-columns:1fr}.fac div{grid-template-columns:120px 1fr 30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="modal hide" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wn"><div class="card"><span class="av lg" id="wav"></span><h2 id="wn"></h2><p class="muted" id="we"></p><p id="wt" style="margin:16px 0 22px"></p><button class="btn" id="wc">Continue</button></div></div>
+
+<main id="auth" class="hide">
+  <section class="hero"><div class="brand"><i></i>Standing</div>
+    <div><h1>Know where you <b>stand.</b></h1><div class="scale"><div class="bar"></div><p><span>300</span><span>Your credit position, in plain numbers</span><span>900</span></p></div></div>
+    <p class="muted" style="font-size:12.5px">One tap. No passwords, no codes.</p></section>
+  <section class="panel">
+    <form id="f-email" novalidate>
+      <div><h2>Sign in</h2><p class="sub">Enter your email to continue. Your saved numbers appear straight away.</p></div>
+      <div><label for="email">Email</label><input class="f" id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+      <button class="btn" id="b1">Continue</button>
+      <div id="gbtn" style="min-height:44px"></div>
+      <p class="err" id="e1" role="alert"></p>
+      <p class="muted" style="font-size:12.5px">Demo sign-in: no verification step.</p>
+      <button type="button" class="link" id="guest" style="justify-self:start">Just looking? Try the demo as a guest</button>
+    </form>
+  </section>
+</main>
+
+<div id="app" class="shell hide">
+  <aside class="side">
+    <div class="brand"><i></i>Standing</div>
+    <nav id="nav"><button data-v="dash" class="on">Dashboard</button><button data-v="loan">Loan check</button><button data-v="chat">AI advisor</button><button data-v="fb">Feedback</button></nav>
+    <div class="me"><div class="row"><span class="av" id="av"></span><div><b id="who"></b><small id="mail"></small></div></div><button class="link" id="out" style="justify-self:start">Sign out</button></div>
+  </aside>
+  <main class="main">
+    <p class="banner hide" id="gb">Guest demo with sample numbers. Nothing is saved. <button class="link" onclick="document.getElementById('out').click()">Sign in to keep your data</button></p>
+
+    <section id="v-dash">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><h1>Your credit position</h1><button class="btn" id="demo" type="button" style="width:auto;padding:9px 18px">▶ Try the demo</button></div><p class="lead">Add your numbers. Everything updates as you type and saves automatically. <span id="st"></span></p>
+      <div class="kpis">
+        <div class="card kpi score"><small>Estimated score</small><b id="kScore">—</b><span class="chip" id="kBand"></span>
+          <div class="track"><b id="mark"></b></div><div class="ends"><span>300</span><span>900</span></div></div>
+        <div class="card kpi"><small>Card utilization</small><b id="kUtil">—</b><p class="sub2">Aim for under 30%</p></div>
+        <div class="card kpi"><small>Debt-to-income</small><b id="kDti">—</b><p class="sub2">Aim for under 30%</p></div>
+        <div class="card kpi"><small>Safe new EMI</small><b id="kEmi">—</b><p class="sub2" id="kSur">&nbsp;</p></div>
+      </div>
+      <div class="cols">
+        <form class="card form" id="pf" novalidate>
+          <h3 style="margin:0">Your numbers (monthly, ₹)</h3>
+          <div><label for="income">Income</label><input class="f" id="income" inputmode="numeric"></div>
+          <div class="row"><div><label for="expenses">Living costs</label><input class="f" id="expenses" inputmode="numeric"></div><div><label for="emis">Loan EMIs</label><input class="f" id="emis" inputmode="numeric"></div></div>
+          <div class="row"><div><label for="limit">Card limit (total)</label><input class="f" id="limit" inputmode="numeric"></div><div><label for="balance">Card balance</label><input class="f" id="balance" inputmode="numeric"></div></div>
+          <div class="row"><div><label for="age">Credit age (months)</label><input class="f" id="age" inputmode="numeric"></div><div><label for="missed">Missed payments, 12m</label><input class="f" id="missed" inputmode="numeric"></div></div>
+          <div><label for="inq">Loan applications, 6m</label><input class="f" id="inq" inputmode="numeric"></div>
+          <p class="err" id="e3" role="alert"></p>
+          <button type="button" class="link" id="sample" style="justify-self:start">Use sample numbers</button>
+        </form>
+        <div class="stack">
+          <div class="card"><h3>What affects your score</h3><div class="fac" id="fac"><p class="muted" id="facEmpty">Add your income to see the breakdown.</p></div></div>
+          <div class="card"><h3>Your next moves</h3><div class="acts" id="acts"><p class="muted" style="border:0;background:none;padding:0">Your three biggest improvements appear here.</p></div></div>
+        </div>
+      </div>
+      <p class="foot">Educational estimate. Not an official bureau score and not a loan offer.</p>
+    </section>
+
+    <section id="v-loan" class="hide">
+      <h1>Can I afford this loan?</h1><p class="lead">Enter the loan you’re considering. We check it against your numbers.</p>
+      <form class="card" id="lf" style="margin-top:20px;max-width:640px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:end">
+        <div><label for="la">Amount (₹)</label><input class="f" id="la" inputmode="numeric" placeholder="1000000"></div>
+        <div><label for="lm">Months</label><input class="f" id="lm" inputmode="numeric" placeholder="60"></div>
+        <div><label for="lr">Rate (% a year)</label><input class="f" id="lr" inputmode="decimal" placeholder="10.5"></div>
+        <button class="btn" id="lb" style="grid-column:1/-1">Check this loan</button>
+        <div style="grid-column:1/-1"><p class="err" id="e4" role="alert"></p><div id="lres"></div></div>
+      </form>
+    </section>
+
+    <section id="v-chat" class="hide">
+      <h1>AI advisor</h1><p class="lead">Ask anything about your score, EMIs or loans. It reads the numbers you entered.</p>
+      <div class="card chatcard"><div class="chips" id="chips"></div><div class="msgs" id="msgs"></div>
+        <form id="cf"><input class="f" id="cq" maxlength="500" placeholder="Can I afford a ₹10 lakh car loan?" autocomplete="off"><button class="btn" id="cb" style="width:auto;padding:10px 20px">Ask</button></form></div>
+    </section>
+
+    <section id="v-fb" class="hide">
+      <h1>Feedback</h1><p class="lead">Tell us what worked and what didn’t.</p>
+      <div class="card" style="margin-top:20px;max-width:560px"><div class="chips" id="stars" role="radiogroup" aria-label="Rating"></div>
+        <form id="ff" style="display:flex;gap:12px;align-items:end"><input class="f" id="fm" maxlength="1000" placeholder="Your feedback" autocomplete="off"><button class="btn" id="fbtn" style="width:auto;padding:10px 20px">Send</button></form><p class="err" id="e5" role="alert"></p></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const api = async (url, method = 'GET', body) => {
+  const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong.'), { status: r.status });
+  return j;
+};
+const show = (v) => { $('auth').classList.toggle('hide', v !== 'auth'); $('app').classList.toggle('hide', v !== 'app'); };
+const busy = (b, on, label) => { b.disabled = on; b.textContent = on ? 'Please wait…' : label; };
+const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
+function setAvatar(el, name, pic) {
+  el.textContent = (name || '?').trim()[0].toUpperCase();
+  if (pic) { const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onload = () => { el.textContent = ''; el.appendChild(i); }; i.src = pic; }
+}
+/* views */
+const VIEWS = ['dash', 'loan', 'chat', 'fb'];
+let greeted = false;
+function go(v) {
+  if (!VIEWS.includes(v)) v = 'dash';
+  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  VIEWS.forEach((k) => $('v-' + k).classList.toggle('hide', k !== v));
+  history.replaceState(null, '', '#' + v);
+  if (v === 'chat') { if (!greeted) { greeted = true; bubble('Hi! Ask me anything about your score, EMIs or loans. I use the numbers you entered.', 'a'); } $('cq').focus(); }
+}
+document.querySelectorAll('#nav button').forEach((b) => b.onclick = () => go(b.dataset.v));
+
+/* score */
+const F = ['income', 'expenses', 'emis', 'limit', 'balance', 'age', 'missed', 'inq'];
+let last = 300, guestMode = false, tm; const rows = {};
+function tween(el, a, b) { const t0 = performance.now(); (function s(t) { const k = Math.min(1, (t - t0) / 600); el.textContent = Math.round(a + (b - a) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(s); })(t0); }
+function render(r) {
+  tween($('kScore'), last, r.score); last = r.score;
+  $('kBand').textContent = r.band; $('kBand').className = 'chip ' + (r.score >= 670 ? 'g' : r.score >= 600 ? 'w' : 'b');
+  $('mark').style.left = ((r.score - 300) / 600) * 100 + '%';
+  $('kUtil').textContent = r.util + '%'; $('kDti').textContent = r.dti + '%'; $('kEmi').textContent = inr(r.safeEmi);
+  $('kSur').textContent = 'Surplus ' + (r.surplus < 0 ? '−' : '') + inr(Math.abs(r.surplus)) + ' a month';
+  $('facEmpty')?.remove();
+  r.factors.forEach((f) => {
+    let row = rows[f.name];
+    if (!row) { row = rows[f.name] = document.createElement('div'); row.innerHTML = '<p></p><i><u></u></i><span></span>'; row.children[0].textContent = f.name + ' (' + f.weight + '%)'; $('fac').appendChild(row); }
+    requestAnimationFrame(() => { row.querySelector('u').style.width = f.score + '%'; }); row.children[2].textContent = f.score;
+  });
+  const box = $('acts'); box.textContent = '';
+  const items = r.actions.length ? r.actions : [{ area: 'Nothing to fix', tip: 'Every factor is strong. Keep paying on time.' }];
+  items.forEach((a) => { const p = document.createElement('p'); p.innerHTML = '<b></b><span></span>'; p.children[0].textContent = a.area; p.children[1].textContent = a.tip; box.appendChild(p); });
+}
+async function calc() {
+  $('e3').textContent = '';
+  if (!$('income').value) { $('st').textContent = ''; return; }
+  $('st').textContent = 'Calculating…';
+  try {
+    const r = await api('/api/profile', 'PUT', Object.fromEntries(F.map((k) => [k, $(k).value.replace(/[^\d]/g, '')])));
+    render(r.result); $('st').textContent = guestMode ? 'Guest demo: not saved.' : '✓ Saved to your account.';
+  } catch (x) { $('e3').textContent = x.message; $('st').textContent = ''; }
+}
+const SAMPLE = { income: 85000, expenses: 35000, emis: 18000, limit: 200000, balance: 60000, age: 36, missed: 0, inq: 1 };
+$('pf').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(calc, 700); });
+$('pf').addEventListener('submit', (e) => { e.preventDefault(); calc(); });
+$('sample').onclick = () => { Object.entries(SAMPLE).forEach(([k, v]) => $(k).value = v); calc(); };
+Object.entries(SAMPLE).forEach(([k, v]) => $(k).placeholder = String(v));
+document.querySelectorAll('#pf input, #la, #lm').forEach((i) => i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, ''); }));
+$('lr').addEventListener('input', () => { $('lr').value = $('lr').value.replace(/[^\d.]/g, ''); });
+
+/* loan */
+$('lf').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('e4').textContent = ''; $('lres').textContent = ''; busy($('lb'), true);
+  try {
+    const r = await api('/api/loan', 'POST', { amount: $('la').value, months: $('lm').value, rate: $('lr').value });
+    const p = document.createElement('p'); p.className = r.tone; p.innerHTML = '<b></b><br><span class="muted"></span>';
+    p.querySelector('b').textContent = r.verdict;
+    p.querySelector('span').textContent = `EMI ${inr(r.emi)} a month. Debt-to-income would be ${r.after}%. You can safely borrow up to about ${inr(r.maxAmount)} on these terms.`;
+    $('lres').appendChild(p);
+  } catch (x) { $('e4').textContent = x.message; }
+  busy($('lb'), false, 'Check this loan');
+});
+
+/* chat */
+const hist = [];
+const bubble = (t, c) => { const p = document.createElement('p'); p.className = 'bub ' + c; p.textContent = t; $('msgs').appendChild(p); p.scrollIntoView({ block: 'nearest' }); return p; };
+async function ask(q) {
+  bubble(q, 'u'); $('cb').disabled = true; const w = bubble('Thinking…', 'a');
+  try { const r = await api('/api/advisor', 'POST', { message: q, history: hist }); w.textContent = r.reply; hist.push({ role: 'user', text: q }, { role: 'assistant', text: r.reply }); }
+  catch (x) { w.textContent = x.message; }
+  $('cb').disabled = false; $('cq').focus();
+}
+$('cf').addEventListener('submit', (e) => { e.preventDefault(); const q = $('cq').value.trim(); if (!q) return; $('cq').value = ''; ask(q); });
+['Explain my score in simple words', 'How do I reach 750?', 'Should I close my credit card?', 'Can I afford a ₹10 lakh car loan?'].forEach((t) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => ask(t); $('chips').appendChild(b); });
+
+/* feedback */
+let rating = 0;
+for (let n = 1; n <= 5; n++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '★ ' + n; b.setAttribute('role', 'radio'); b.onclick = () => { rating = n; [...$('stars').children].forEach((x, i) => { x.style.borderColor = i < n ? 'var(--accent)' : ''; x.style.color = i < n ? 'var(--ink)' : ''; }); }; $('stars').appendChild(b); }
+$('ff').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('e5').textContent = ''; busy($('fbtn'), true);
+  try { await api('/api/feedback', 'POST', { rating, message: $('fm').value }); $('ff').innerHTML = '<p style="color:var(--accent)">Thank you. Your feedback was saved.</p>'; }
+  catch (x) { $('e5').textContent = x.message; busy($('fbtn'), false, 'Send'); }
+});
+
+/* auth */
+$('f-email').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('e1').textContent = ''; busy($('b1'), true);
+  try { await api('/api/auth/demo', 'POST', { email: $('email').value.trim().toLowerCase() }); await boot(true); }
+  catch (x) { $('e1').textContent = x.message; }
+  busy($('b1'), false, 'Continue');
+});
+$('guest').onclick = async () => { try { await api('/api/auth/guest', 'POST'); await boot(); } catch (x) { $('e1').textContent = x.message; } };
+$('out').onclick = async () => { await api('/api/auth/logout', 'POST'); location.reload(); };
+$('demo').onclick = async () => { try { await api('/api/auth/guest', 'POST'); await boot(); } catch (x) { $('e3').textContent = x.message; } };
+$('wc').onclick = () => $('welcome').classList.add('hide');
+
+async function boot(welcome) {
+  try {
+    const me = await api('/api/me'); guestMode = me.guest;
+    const nm = me.name || me.email;
+    $('who').textContent = me.guest ? 'Guest' : nm; $('mail').textContent = me.guest ? 'Demo session' : me.email;
+    setAvatar($('av'), me.guest ? 'G' : nm, me.picture); show('app'); $('gb').classList.toggle('hide', !me.guest); $('demo').classList.toggle('hide', me.guest);
+    if (welcome && !me.guest) {
+      setAvatar($('wav'), nm, me.picture); $('wn').textContent = 'Welcome, ' + (me.name ? me.name.split(' ')[0] : 'back'); $('we').textContent = 'You’re signed in as ' + me.email;
+      $('wt').textContent = me.profile ? 'Your saved numbers are loaded. Sign in with this email on any device to see them.' : 'Signed in. Your numbers will be saved to this account.';
+      $('welcome').classList.remove('hide'); $('wc').focus();
+    }
+    if (me.profile) { F.forEach((k) => $(k).value = me.profile[k] || ''); render(me.result); $('st').textContent = me.guest ? '' : '✓ Saved to your account.'; }
+    else if (me.guest) { Object.entries(SAMPLE).forEach(([k, v]) => $(k).value = v); calc(); }
+    go(location.hash.slice(1));
+  } catch { show('auth'); }
+}
+(async () => {
+  try {
+    const c = await api('/api/config'); if (!c.googleClientId) return;
+    const t = setInterval(() => {
+      if (!window.google?.accounts) return; clearInterval(t);
+      google.accounts.id.initialize({ client_id: c.googleClientId, callback: async (r) => { try { await api('/api/auth/google', 'POST', { credential: r.credential }); await boot(true); } catch (x) { $('e1').textContent = x.message; } } });
+      google.accounts.id.renderButton($('gbtn'), { theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'filled_black' : 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: 340 });
+    }, 200);
+  } catch {}
+})();
+boot();
+</script>
+</body>
+</html>
